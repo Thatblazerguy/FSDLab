@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FSD Lab Practice</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230078d4'/%3E%3Cpath d='M9 10l7 6-7 6M17 22h7' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/vendor/codicons/codicon.css">
+<link rel="stylesheet" href="/vendor/xterm/css/xterm.css">
+<link rel="stylesheet" data-name="vs/editor/editor.main" href="/vendor/monaco/vs/editor/editor.main.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="workbench">
+  <!-- title bar -->
+  <div id="titlebar">
+    <div class="tb-left">
+      <span class="app-logo"><svg viewBox="0 0 32 32" width="16" height="16"><path d="M23.5 3.5 12 14 6.5 9.6 4 10.9v10.2l2.5 1.3L12 18l11.5 10.5L28 26.4V5.6z" fill="#0078d4"/><path d="M23.5 9.3 16.2 16l7.3 6.7z" fill="#1f1f1f"/></svg></span>
+      <div id="menubar"></div>
+    </div>
+    <div class="tb-center">
+      <button id="nav-back" class="tb-icon" title="Go Back"><i class="codicon codicon-arrow-left"></i></button>
+      <button id="nav-fwd" class="tb-icon" title="Go Forward"><i class="codicon codicon-arrow-right"></i></button>
+      <div id="command-center" title="Switch exercise (⌘R)"><i class="codicon codicon-search"></i><span id="cc-label">FSD Lab Practice</span></div>
+    </div>
+    <div class="tb-right">
+      <button class="tb-action" id="tb-run" title="Run the visible tests"><i class="codicon codicon-play"></i>Run Tests</button>
+      <button class="tb-action primary" id="tb-submit" title="Run all tests, hidden ones too, like the lab"><i class="codicon codicon-run-all"></i>Submit</button>
+      <button class="tb-icon" id="tb-sidebar" title="Toggle Primary Side Bar (⌘B)"><i class="codicon codicon-layout-sidebar-left"></i></button>
+      <button class="tb-icon" id="tb-panel" title="Toggle Panel (⌘J)"><i class="codicon codicon-layout-panel"></i></button>
+    </div>
+  </div>
+
+  <div id="main">
+    <!-- activity bar -->
+    <div id="activitybar">
+      <div class="ab-top">
+        <button class="ab-item active" data-view="explorer" title="Explorer (⇧⌘E)"><i class="codicon codicon-files"></i></button>
+        <button class="ab-item" data-view="guide" title="Guide: the exercise step by step"><i class="codicon codicon-list-ordered"></i></button>
+        <button class="ab-item" data-view="helper" title="Code Helper: syntax snippets (type a prefix + Tab in the editor)"><i class="codicon codicon-symbol-snippet"></i></button>
+        <button class="ab-item" data-view="testing" title="Testing"><i class="codicon codicon-beaker"></i><span class="ab-badge" id="test-badge" hidden></span></button>
+        <button class="ab-item" data-view="exercises" title="Exercises"><i class="codicon codicon-checklist"></i></button>
+        <button class="ab-item" data-view="learn" title="Learn: lessons, quizzes and a cheat sheet"><i class="codicon codicon-mortar-board"></i></button>
+      </div>
+      <div class="ab-bottom">
+        <button class="ab-item" id="ab-help" title="Keyboard shortcuts"><i class="codicon codicon-question"></i></button>
+        <button class="ab-item" id="ab-gear" title="Manage"><i class="codicon codicon-settings-gear"></i></button>
+      </div>
+    </div>
+
+    <!-- side bar -->
+    <div id="sidebar">
+      <section class="view" id="view-explorer">
+        <div class="view-title"><span>EXPLORER</span><button class="icon-btn" data-cmd="exercise.switch" title="Open Exercise…"><i class="codicon codicon-ellipsis"></i></button></div>
+        <div class="pane-header" id="explorer-root">
+          <i class="codicon codicon-chevron-down"></i><span id="root-name">NO FOLDER OPENED</span>
+          <span class="pane-actions">
+            <button class="icon-btn" data-cmd="file.new" title="New File…"><i class="codicon codicon-new-file"></i></button>
+            <button class="icon-btn" data-cmd="folder.new" title="New Folder…"><i class="codicon codicon-new-folder"></i></button>
+            <button class="icon-btn" data-cmd="explorer.refresh" title="Refresh Explorer"><i class="codicon codicon-refresh"></i></button>
+            <button class="icon-btn" data-cmd="explorer.collapse" title="Collapse Folders in Explorer"><i class="codicon codicon-collapse-all"></i></button>
+          </span>
+        </div>
+        <div id="tree" tabindex="0"></div>
+        <div class="pane-header collapsed" id="outline-header"><i class="codicon codicon-chevron-right"></i><span>LAB NOTES</span></div>
+        <div id="lab-notes" hidden></div>
+      </section>
+
+      <section class="view" id="view-guide" hidden>
+        <div class="view-title"><span>GUIDE</span><span class="view-actions"><button class="icon-btn" data-cmd="guide.check" title="Check the open step"><i class="codicon codicon-beaker"></i></button><button class="icon-btn" data-cmd="exercise.switch" title="Open Exercise…"><i class="codicon codicon-ellipsis"></i></button></span></div>
+        <div id="guide-box"></div>
+      </section>
+
+      <section class="view" id="view-helper" hidden>
+        <div class="view-title"><span>CODE HELPER</span><span class="view-actions"><button class="h-scope on" id="helper-scope" title="Show only the topics for this exercise, or every topic"></button></span></div>
+        <div class="h-search"><input id="helper-search" type="text" placeholder="Search syntax: insertOne, click, regex…" spellcheck="false"></div>
+        <div class="h-tip">In the editor, type a prefix like <code>closure</code>, <code>post</code> or <code>find</code>, pick it, and press <kbd>Tab</kbd> to jump between the gaps. Rest the mouse on a word like <code>insertOne</code> to see what it does.</div>
+        <div id="helper-list"></div>
+      </section>
+
+      <section class="view" id="view-testing" hidden>
+        <div class="view-title"><span>TESTING</span>
+          <span class="view-actions">
+            <button class="icon-btn" data-cmd="tests.run" title="Run Tests (visible)"><i class="codicon codicon-run-all"></i></button>
+            <button class="icon-btn" data-cmd="tests.submit" title="Submit (visible + hidden)"><i class="codicon codicon-debug-alt"></i></button>
+            <button class="icon-btn" data-cmd="tests.output" title="Show Test Output"><i class="codicon codicon-output"></i></button>
+          </span>
+        </div>
+        <div id="test-summary"></div>
+        <div id="test-tree"></div>
+      </section>
+
+      <section class="view" id="view-exercises" hidden>
+        <div class="view-title"><span>EXERCISES</span><span class="view-actions"><button class="icon-btn" data-cmd="exercise.random" title="Open a random exercise you have not finished"><i class="codicon codicon-arrow-swap"></i></button></span></div>
+        <div id="exercise-list"></div>
+      </section>
+
+      <section class="view" id="view-learn" hidden>
+        <div class="view-title"><span>LEARN</span><span class="view-actions"><button class="icon-btn" data-cmd="learn.quiz" title="Random quiz"><i class="codicon codicon-question"></i></button></span></div>
+        <div id="learn-list"></div>
+      </section>
+    </div>
+    <div class="sash vertical" id="sash-sidebar"></div>
+
+    <!-- editor + panel -->
+    <div id="right">
+      <div id="editor-part">
+        <div id="tabs"></div>
+        <div id="breadcrumbs"></div>
+        <div id="editor-stack">
+          <div id="monaco" class="pane"></div>
+          <div id="diff" class="pane" hidden></div>
+          <div id="preview" class="pane md" hidden></div>
+          <div id="browser" class="pane" hidden>
+            <div class="browser-bar">
+              <button class="icon-btn" id="br-back" title="Back"><i class="codicon codicon-arrow-left"></i></button>
+              <button class="icon-btn" id="br-fwd" title="Forward"><i class="codicon codicon-arrow-right"></i></button>
+              <button class="icon-btn" id="br-reload" title="Reload"><i class="codicon codicon-refresh"></i></button>
+              <input id="br-url" spellcheck="false">
+              <button class="icon-btn" id="br-ext" title="Open in your browser"><i class="codicon codicon-link-external"></i></button>
+            </div>
+            <iframe id="br-frame" title="Simple Browser"></iframe>
+          </div>
+          <div id="learn" class="pane md" hidden></div>
+          <div id="welcome" class="pane" hidden></div>
+        </div>
+      </div>
+      <div class="sash horizontal" id="sash-panel"></div>
+      <div id="panel">
+        <div class="panel-header">
+          <div class="panel-tabs">
+            <button class="ptab" data-ptab="problems">PROBLEMS <span class="count" id="prob-count" hidden></span></button>
+            <button class="ptab" data-ptab="output">OUTPUT</button>
+            <button class="ptab" data-ptab="results">TEST RESULTS</button>
+            <button class="ptab active" data-ptab="terminal">TERMINAL</button>
+            <button class="ptab" data-ptab="ports">PORTS</button>
+          </div>
+          <div class="panel-actions">
+            <span id="term-actions">
+              <button class="icon-btn" data-cmd="terminal.new" title="New Terminal (⌃⇧`)"><i class="codicon codicon-add"></i></button>
+              <button class="icon-btn" data-cmd="terminal.start" title="Run sh setup.sh &amp;&amp; sh start.sh"><i class="codicon codicon-play"></i></button>
+              <button class="icon-btn" data-cmd="terminal.kill" title="Kill Terminal"><i class="codicon codicon-trash"></i></button>
+            </span>
+            <button class="icon-btn" data-cmd="panel.clear" title="Clear"><i class="codicon codicon-clear-all"></i></button>
+            <button class="icon-btn" data-cmd="panel.max" title="Maximize Panel Size"><i class="codicon codicon-chevron-up" id="max-icon"></i></button>
+            <button class="icon-btn" data-cmd="panel.toggle" title="Hide Panel (⌘J)"><i class="codicon codicon-close"></i></button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="ppane" id="pp-terminal">
+            <div id="term-host"></div>
+            <div id="term-list"></div>
+          </div>
+          <div class="ppane" id="pp-results" hidden><div id="results" class="log"></div></div>
+          <div class="ppane" id="pp-output" hidden><div id="output" class="log"></div></div>
+          <div class="ppane" id="pp-problems" hidden><div id="problems"></div></div>
+          <div class="ppane" id="pp-ports" hidden><div id="ports"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- status bar -->
+  <div id="statusbar">
+    <div class="sb-left">
+      <span class="sb-item sb-remote" title="FSD Lab Practice"><i class="codicon codicon-remote"></i> FSD Lab</span>
+      <span class="sb-item" id="sb-problems" title="Problems"><i class="codicon codicon-error"></i> <span id="sb-err">0</span> <i class="codicon codicon-warning"></i> <span id="sb-warn">0</span></span>
+      <span class="sb-item" id="sb-ports" title="HOSTABLE_PORT_1 in your terminals"><i class="codicon codicon-radio-tower"></i> 8001</span>
+      <span class="sb-item" id="sb-mongo" title="Practice MongoDB"><i class="codicon codicon-database"></i> MongoDB</span>
+      <span class="sb-item" id="sb-tests" title="Run Tests"><i class="codicon codicon-beaker"></i> <span id="sb-tests-text">Tests</span></span>
+    </div>
+    <div class="sb-right">
+      <span class="sb-item" id="sb-pos" hidden>Ln 1, Col 1</span>
+      <span class="sb-item" id="sb-indent" hidden>Spaces: 2</span>
+      <span class="sb-item" id="sb-enc" hidden>UTF-8</span>
+      <span class="sb-item" id="sb-eol" hidden>LF</span>
+      <span class="sb-item" id="sb-lang" hidden>Plain Text</span>
+      <span class="sb-item" id="sb-mode" title="Guided or Exam mode"></span>
+      <span class="sb-item" id="sb-autosave" title="Toggle Auto Save">Auto Save: Off</span>
+      <span class="sb-item" id="sb-bell" title="Notifications"><i class="codicon codicon-bell"></i></span>
+    </div>
+  </div>
+</div>
+
+<!-- overlays -->
+<div id="quick" hidden>
+  <div class="quick-box">
+    <input id="quick-input" spellcheck="false" autocomplete="off">
+    <div id="quick-list"></div>
+  </div>
+</div>
+<div id="menu-layer" hidden></div>
+<div id="toasts"></div>
+<div id="dialog" hidden>
+  <div class="dialog-box">
+    <div class="dialog-body"><i class="codicon codicon-info dialog-icon"></i><div><div id="dialog-title"></div><div id="dialog-text"></div></div></div>
+    <div class="dialog-buttons" id="dialog-buttons"></div>
+  </div>
+</div>
+
+<script>window.MonacoEnvironment = { getWorkerUrl: () => '/vendor/monaco/vs/base/worker/workerMain.js' };</script>
+<script src="/vendor/xterm/lib/xterm.js"></script>
+<script src="/vendor/xterm-fit/addon-fit.js"></script>
+<script src="/vendor/monaco/vs/loader.js"></script>
+<script src="/md.js"></script>
+<script src="/app.js"></script>
+<script src="/learn.js"></script>
+<script src="/drills.js"></script>
+<script src="/guide.js"></script>
+<script src="/helper.js"></script>
+<script src="/answer.js"></script>
+<script src="/split.js"></script>
+</body>
+</html>

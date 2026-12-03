@@ -1,0 +1,12 @@
+{
+  "name": "fsd-lab-practice-workspace",
+  "private": true,
+  "description": "Start the FSD Lab Practice editor. Its packages live in app/node_modules so the exercise folders cannot see them, like the lab.",
+  "scripts": {
+    "setup": "cd app && npm install",
+    "start": "cd app && node server.js",
+    "selftest": "cd app && node selftest.js",
+    "build:site": "cd app && node build-site.js",
+    "preview:site": "cd app && node serve-site.js"
+  }
+}

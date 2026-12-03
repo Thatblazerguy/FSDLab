@@ -1,0 +1,23 @@
+{
+  "name": "fsd-lab-practice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A VS Code look-alike for practising the FSD closure and Form + CRUD labs, with real tests.",
+  "scripts": {
+    "start": "node server.js",
+    "selftest": "node selftest.js",
+    "postinstall": "node postinstall.js"
+  },
+  "dependencies": {
+    "@vscode/codicons": "^0.0.36",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "express": "^4.22.3",
+    "happy-dom": "^21.0.4",
+    "monaco-editor": "^0.52.2",
+    "mongodb": "^6.22.0",
+    "mongodb-memory-server": "^10.4.3",
+    "node-pty": "^1.1.0",
+    "ws": "^8.23.1"
+  }
+}
